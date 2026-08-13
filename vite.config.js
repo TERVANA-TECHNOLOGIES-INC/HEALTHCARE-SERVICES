@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { resolve } from 'path';
+import { relative, resolve } from 'path';
+import { schemaForPage } from './structured-data.js';
 
 const googleAnalytics = () => ({
   name: 'google-analytics',
@@ -29,8 +30,24 @@ gtag('config', 'G-VRS1VPWYH6');`,
   },
 });
 
+const structuredData = () => ({
+  name: 'structured-data',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(_html, context) {
+      const pageKey = relative(process.cwd(), context.filename).replace(/\\/g, '/');
+      return [{
+        tag: 'script',
+        attrs: { type: 'application/ld+json' },
+        children: JSON.stringify(schemaForPage(pageKey)),
+        injectTo: 'head',
+      }];
+    },
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), googleAnalytics()],
+  plugins: [react(), googleAnalytics(), structuredData()],
   build: {
     rollupOptions: {
       input: {
