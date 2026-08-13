@@ -2,8 +2,35 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 
+const googleAnalytics = () => ({
+  name: 'google-analytics',
+  transformIndexHtml: {
+    order: 'pre',
+    handler() {
+      return [
+        {
+          tag: 'script',
+          attrs: {
+            async: true,
+            src: 'https://www.googletagmanager.com/gtag/js?id=G-VRS1VPWYH6',
+          },
+          injectTo: 'head',
+        },
+        {
+          tag: 'script',
+          children: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-VRS1VPWYH6');`,
+          injectTo: 'head',
+        },
+      ];
+    },
+  },
+});
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), googleAnalytics()],
   build: {
     rollupOptions: {
       input: {
