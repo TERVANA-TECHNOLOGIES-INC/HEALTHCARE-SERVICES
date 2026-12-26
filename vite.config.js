@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { relative, resolve } from 'path';
@@ -46,8 +47,27 @@ const structuredData = () => ({
   },
 });
 
+const healthcareRedirects = () => ({
+  name: 'healthcare-redirects',
+  apply: 'build',
+  enforce: 'post',
+  writeBundle({ dir }) {
+    for (const slug of ["","services","clinic-builds","phia","medical","dental","about","contact"]) {
+      const target = 'https://www.tervanatech.ca/healthcare-it' + (slug ? '/' + slug : '');
+      writeFileSync(resolve(dir, slug, 'index.html'), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="${target}">
+<meta http-equiv="refresh" content="0;url=${target}">
+<title>Healthcare IT | Tervana Technologies</title>
+<script>const destination=new URL("${target}");destination.search=location.search;destination.hash=location.hash;location.replace(destination.href);</script>
+</head><body><p>This page has moved. <a href="${target}">Continue to Tervana Healthcare IT</a></p></body></html>`);
+    }
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), googleAnalytics(), structuredData()],
+  plugins: [react(), googleAnalytics(), structuredData(), healthcareRedirects()],
   build: {
     rollupOptions: {
       input: {
