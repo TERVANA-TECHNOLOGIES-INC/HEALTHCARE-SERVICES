@@ -52,8 +52,18 @@ const healthcareRedirects = () => ({
   apply: 'build',
   enforce: 'post',
   writeBundle({ dir }) {
-    for (const slug of ["","services","clinic-builds","phia","medical","dental","about","contact"]) {
-      const target = 'https://www.tervanatech.ca/healthcare-it' + (slug ? '/' + slug : '');
+    const destinations = {
+      "": "/healthcare-it",
+      "services": "/healthcare-it",
+      "phia": "/healthcare-it",
+      "medical": "/healthcare-it",
+      "dental": "/healthcare-it",
+      "about": "/about",
+      "contact": "/contact",
+      "clinic-builds": "/healthcare-it/clinic-builds"
+    };
+    for (const [slug, path] of Object.entries(destinations)) {
+      const target = 'https://www.tervanatech.ca' + path;
       writeFileSync(resolve(dir, slug, 'index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
